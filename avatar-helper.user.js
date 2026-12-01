@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Avatar Tool Helper (by Mamun)
 // @namespace    mamun-avatar
-// @version      1.2
+// @version      1.3
 // @description  সাইট থেকে ছবি নিয়ে ব্যবহারকারীর নিজের লগইন করা GitHub সেশনে প্রোফাইল ছবি বসায়
 // @match        https://github.com/settings/*
 // @match        https://almamun157484.github.io/avatar-helper/*
@@ -21,13 +21,13 @@
   function onSite() {
     const reply = (type) => window.postMessage(JSON.stringify({ ch: CH, from: 'script', type }), location.origin);
     addEventListener('message', (e) => {
-      if (e.source !== window || e.origin !== location.origin || typeof e.data !== 'string') return;
+      if (e.origin !== location.origin || typeof e.data !== 'string') return;
       let d; try { d = JSON.parse(e.data); } catch { return; }
       if (d.ch !== CH || d.from !== 'page') return;
       if (d.type === 'ping') reply('ready');
       if (d.type === 'save' && /^data:image\/(jpeg|png);base64,/.test(d.dataUrl || '')) {
-        GM_setValue(KEY, JSON.stringify({ t: Date.now(), url: d.dataUrl }));
-        reply('saved');
+        try { GM_setValue(KEY, JSON.stringify({ t: Date.now(), url: d.dataUrl })); reply('saved'); }
+        catch (err) { reply('error'); }
       }
     });
     reply('ready');
