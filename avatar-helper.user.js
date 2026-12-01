@@ -4,7 +4,7 @@
 // @version      1.0
 // @description  সাহায্যকারী সাইট থেকে ছবি নিয়ে GitHub প্রোফাইল ছবি নিজে নিজে সেট করে
 // @match        https://github.com/settings/profile*
-// @match        https://github.com/fog-hunting-ferris/avatar-helper/*
+// @match        https://fog-hunting-ferris.github.io/avatar-helpermm*
 // @grant        GM_setValue
 // @grant        GM_getValue
 // @grant        GM_deleteValue
