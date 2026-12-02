@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Avatar Tool Helper (by Mamun)
 // @namespace    mamun-avatar
-// @version      1.8
+// @version      1.9
 // @description  সাইট থেকে ছবি, নাম ও বায়ো নিয়ে ব্যবহারকারীর নিজের লগইন করা GitHub সেশনে প্রোফাইল আপডেট করে
 // @match        https://github.com/settings/*
 // @match        https://almamun157484.github.io/avatar-helper/*
@@ -13,7 +13,7 @@
 
 (() => {
   'use strict';
-  const VER = '1.8', CH = 'mamun-avatar', KEY = 'pending_job', TTL = 5 * 60 * 1000;
+  const VER = '1.9', CH = 'mamun-avatar', KEY = 'pending_job', TTL = 5 * 60 * 1000;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   location.hostname === 'github.com' ? onGithub() : onSite();
 
@@ -31,7 +31,8 @@
             t: Date.now(),
             url: d.dataUrl,
             name: String(d.name || '').slice(0, 60),
-            bio: String(d.bio || '').slice(0, 160)
+            bio: String(d.bio || '').slice(0, 160),
+            loc: String(d.loc || '').slice(0, 60)
           }));
           reply('saved');
         } catch (err) { reply('error'); }
@@ -64,11 +65,11 @@
     let avatarErr = null;
     try {
       if (job.url) {
-        const hasText = !!(job.name || job.bio);
+        const hasText = !!(job.name || job.bio || job.loc);
         try {
           await setAvatar(job.url, show, () => {
             // "Set new profile picture" চাপলে পেজ রিলোড হয়; তাই পরের ধাপ আগেই রাখা
-            if (hasText) GM_setValue(KEY, JSON.stringify({ t: Date.now(), name: job.name, bio: job.bio }));
+            if (hasText) GM_setValue(KEY, JSON.stringify({ t: Date.now(), name: job.name, bio: job.bio, loc: job.loc }));
             else sessionStorage.setItem('mamun_done', '1');
           });
         } catch (e) { avatarErr = e.message; }
@@ -76,7 +77,7 @@
         GM_deleteValue(KEY);
         await sleep(1500);
       }
-      if (job.name || job.bio) await setText(job, show, avatarErr);
+      if (job.name || job.bio || job.loc) await setText(job, show, avatarErr);
       if (avatarErr) throw new Error('ছবি বসেনি: ' + avatarErr);
       show('হয়ে গেছে। ছবি, নাম ও বায়ো সেভ হয়েছে।', '#12794a');
     } catch (err) {
@@ -153,6 +154,11 @@
     const bioEl = findBio(nameEl);
     if (job.name) fill(nameEl, job.name);
     if (job.bio && bioEl) fill(bioEl, job.bio);
+    if (job.loc) {
+      const locEl = document.querySelector('#user_profile_location, input[name="user[profile_location]"], input[id*="location" i], input[name*="location" i]')
+        || (() => { const l = [...document.querySelectorAll('label')].find((x) => /^\s*location\s*$/i.test(x.textContent)); return l && (l.control || document.getElementById(l.htmlFor)); })();
+      if (locEl) fill(locEl, job.loc);
+    }
     await sleep(800);
     const save = await until(() =>
       [...document.querySelectorAll('button, input[type=submit]')]

@@ -1,4 +1,4 @@
-# প্রজেক্ট স্পেক: GitHub প্রোফাইল স্টুডিও (v1.8)
+# প্রজেক্ট স্পেক: GitHub প্রোফাইল স্টুডিও (v1.9)
 
 এই ফাইলটা অন্য কোনো AI-কে দিলে সে পুরো প্রজেক্ট আবার বানাতে পারবে। ভাষা: UI-র সব লেখা বাংলা, কোড ও আইডি ইংরেজি।
 
@@ -24,7 +24,7 @@
 ```
 // @name         Avatar Tool Helper (by Mamun)
 // @namespace    mamun-avatar
-// @version      1.8
+// @version      1.9
 // @match        https://github.com/settings/*
 // @match        https://almamun157484.github.io/avatar-helper/*
 // @grant        GM_setValue
@@ -37,12 +37,12 @@
 ## 5. সাইট ↔ স্ক্রিপ্ট যোগাযোগ
 - মাধ্যম: `window.postMessage(JSON.stringify(obj), location.origin)`। বার্তা সবসময় **JSON স্ট্রিং**।
 - সাইট থেকে: `{ch:'mamun-avatar', from:'page', type:'ping'}` এবং `{..., type:'save', dataUrl, name, bio}`।
-- স্ক্রিপ্ট থেকে: `{ch, from:'script', type:'ready'|'saved'|'error', v:'1.8'}`।
+- স্ক্রিপ্ট থেকে: `{ch, from:'script', type:'ready'|'saved'|'error', v:'1.9'}`।
 - স্ক্রিপ্ট শুরুতেই নিজে থেকে `ready` পাঠায়। সাইট দুবার `ping` দেয় (০ ও ৭০০ms)। ১৮০০ms-এ কিছু না এলে চিপে "পাওয়া যায়নি"।
 - **গুরুত্বপূর্ণ:** স্ক্রিপ্টের receive-এ `e.source !== window` যাচাই **রাখা যাবে না**। Firefox-এ sandbox/Xray-এর কারণে সব বার্তা বাদ পড়ে। শুধু `e.origin === location.origin`, `ch` ও `from` যাচাই রাখুন। সাইটের receive-এ `e.source === window` রাখা যায়।
 - `save` গ্রহণের শর্ত: `dataUrl` অবশ্যই `/^data:image\/(jpeg|png);base64,/`। `name` সর্বোচ্চ ৬০, `bio` সর্বোচ্চ ১৬০ অক্ষর।
 - সংরক্ষণ: `GM_setValue('pending_job', JSON.stringify({t:Date.now(), url, name, bio}))`, সফল হলে `reply('saved')`, ব্যতিক্রমে `reply('error')`।
-- সংস্করণ যাচাই: সাইট `d.v !== '1.8'` হলে চিপ "পুরনো সংস্করণ", `hasScript=false`, বাটন বন্ধ, মেসেজ "পুরনো স্ক্রিপ্ট মুছে নতুন 1.8 ইনস্টল করুন।"
+- সংস্করণ যাচাই: সাইট `d.v !== '1.9'` হলে চিপ "পুরনো সংস্করণ", `hasScript=false`, বাটন বন্ধ, মেসেজ "পুরনো স্ক্রিপ্ট মুছে নতুন 1.9 ইনস্টল করুন।"
 
 ## 6. সাইটের আচরণ (`index.html`, একটাই ফাইল, CSS/JS ইনলাইন)
 - **অবতার জেনারেটর:** ৫০০×৫০০ offscreen canvas। র‍্যান্ডম গ্রেডিয়েন্ট ব্যাকগ্রাউন্ড (৮টি জোড়া), মাঝখানে ইমোজি, ফন্ট `330px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"`, `textAlign=center`, `textBaseline=middle`, y-তে +20। তালিকা: ANIMALS (🦊🐼🐨🐯🦁🐸🐵🐰🐻🐶🐱🦄🐮🐷🦝🐹🦌🐺🦦🦥) ও BIRDS (🦉🦜🐧🦆🦅🐦🦚🦢🦩🐤🕊️🦤)।
@@ -52,7 +52,7 @@
 - **র‍্যান্ডম বায়ো:** ROLES (১৪টি, শেষে একটি হালকা ইমোজি, যেমন "Web developer ☕") + " | " + TAILS (১৪টি, যেমন "Coffee first, code second.") → `slice(0,160)`।
 - ফর্ম: নাম input (maxlength 60), বায়ো textarea (maxlength 160), প্রতিটির পাশে "বসাও" চেকবক্স। চেক বন্ধ থাকলে ওই ঘর খালি পাঠানো হয় (স্ক্রিপ্ট তখন বদলায় না)। "🎲 নতুন নাম ও বায়ো" বাটন। পেজ লোডে প্রতিবার নতুন র‍্যান্ডম।
 - লাইভ প্রিভিউ কার্ড: ছবি, নাম, ইউজারনেম `almamun157484`, বায়ো। ইনপুট বদলালেই আপডেট।
-- স্ট্যাটাস চিপ (যাচাই হচ্ছে / ইনস্টল করা আছে (1.8) / পাওয়া যায়নি / পুরনো সংস্করণ), তিন ধাপের নির্দেশনা, "GitHub-এ বসান" (মূল বাটন), "শুধু ছবি ডাউনলোড করুন" (PNG), `#msg` (aria-live)।
+- স্ট্যাটাস চিপ (যাচাই হচ্ছে / ইনস্টল করা আছে (1.9) / পাওয়া যায়নি / পুরনো সংস্করণ), তিন ধাপের নির্দেশনা, "GitHub-এ বসান" (মূল বাটন), "শুধু ছবি ডাউনলোড করুন" (PNG), `#msg` (aria-live)।
 - **বাটন ক্লিক:** বাটন বন্ধ → `out().toDataURL('image/jpeg', .92)` ও নাম/বায়ো `save` হিসেবে পাঠানো → `saved` এলে `location.href = 'https://github.com/settings/profile'` (একই ট্যাব, popup-ব্লকার এড়াতে) → ৩ সেকেন্ডে `saved` না এলে বাটন চালু করে ত্রুটি বার্তা।
 - ফন্ট: Google Fonts "Hind Siliguri"। ডিজাইন: কোবাল্ট নীল (#2a3fe0) বাঁ প্যানেল, হলুদ (#ffd84a) অ্যাকসেন্ট, `prefers-color-scheme: dark` ও `prefers-reduced-motion` সমর্থন, `:focus-visible` আউটলাইন, ৮৬০px-এর নিচে এক কলাম।
 
@@ -69,11 +69,13 @@
    - ৪০ সেকেন্ড লুপ: `Upload` বাটন **একবারই** চাপুন (`upClicked` ফ্ল্যাগ), `Set new profile picture` বাটন দেখলে থামুন। **drop-ইভেন্ট ফলব্যাক রাখবেন না** (দ্বিতীয় আপলোড ঘটায়)।
    - `Set` চাপার ঠিক **আগে** callback: নাম/বায়ো থাকলে `GM_setValue('pending_job', {t:now, name, bio})` (url ছাড়া), না থাকলে `sessionStorage.mamun_done='1'`। তারপর ক্লিক।
    - রিলোড না হলে ১৫ সেকেন্ড বাটন অদৃশ্য হওয়ার অপেক্ষা, তারপর `GM_deleteValue` (রাখা ধাপ মুছে) এবং একই পেজে নাম/বায়োতে এগোনো।
-5. `setText` (v1.8: নাম/বায়ো ঘর আইডি ছাড়াও `label` লেখা "Name"/"Bio" ও ফর্মের প্রথম text-input/textarea দিয়ে খোঁজা হয়; বাটন না পেলে `form.requestSubmit()`; ব্যর্থতায় ঠিক কোন অংশ পাওয়া যায়নি তা ব্যানারে লেখা হয়)। মূল সিলেক্টর: `#user_profile_name` / `input[name="user[profile_name]"]` এবং `#user_profile_bio` / `textarea[name="user[profile_bio]"]` খুঁজুন। মান বসান native value-setter দিয়ে (`Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set.call(el,v)`, ব্যর্থ হলে `el.value=v`), তারপর `input` ও `change` ইভেন্ট। ৬০০ms পর `button, input[type=submit]`-এর মধ্যে লেখা/মান `Update profile` খুঁজে `sessionStorage.mamun_done='1'` রেখে চাপুন (এটাও রিলোড ঘটায়)।
+5. `setText` (v1.9: নাম/বায়ো ঘর আইডি ছাড়াও `label` লেখা "Name"/"Bio" ও ফর্মের প্রথম text-input/textarea দিয়ে খোঁজা হয়; বাটন না পেলে `form.requestSubmit()`; ব্যর্থতায় ঠিক কোন অংশ পাওয়া যায়নি তা ব্যানারে লেখা হয়)। মূল সিলেক্টর: `#user_profile_name` / `input[name="user[profile_name]"]` এবং `#user_profile_bio` / `textarea[name="user[profile_bio]"]` খুঁজুন। মান বসান native value-setter দিয়ে (`Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set.call(el,v)`, ব্যর্থ হলে `el.value=v`), তারপর `input` ও `change` ইভেন্ট। ৬০০ms পর `button, input[type=submit]`-এর মধ্যে লেখা/মান `Update profile` খুঁজে `sessionStorage.mamun_done='1'` রেখে চাপুন (এটাও রিলোড ঘটায়)।
 6. ব্যর্থ হলে: `GM_deleteValue`, লাল ব্যানারে কারণ ও ফাইল-ইনপুটের সংখ্যা, "নতুন করে সাইট থেকে বাটন চাপুন"। **স্বয়ংক্রিয় পুনরায় চেষ্টা নেই।**
 - ব্যানার: `position:fixed; top:0; z-index:99999`, নীল (চলছে), সবুজ #12794a (সফল), লাল #b42318 (ব্যর্থ)। সাইটের `div[style*="99999"]` দিয়ে মোছা হয়।
 
-- v1.8 যোগ: ফাইল-ইনপুট দেওয়ার আগে ১.৫ সেকেন্ড অপেক্ষা; ক্রপ-বক্স ৭ সেকেন্ডে না এলে সর্বোচ্চ ২ বার ফাইল আবার দেওয়া; ছবি ব্যর্থ হলেও নাম/বায়ো চেষ্টা হয় (`mamun_done='partial'`)।
+- v1.9 যোগ: ফাইল-ইনপুট দেওয়ার আগে ১.৫ সেকেন্ড অপেক্ষা; ক্রপ-বক্স ৭ সেকেন্ডে না এলে সর্বোচ্চ ২ বার ফাইল আবার দেওয়া; ছবি ব্যর্থ হলেও নাম/বায়ো চেষ্টা হয় (`mamun_done='partial'`)।
+
+- v1.9 যোগ: ঐচ্ছিক, হাতে লেখা লোকেশন (`loc`, ≤৬০ অক্ষর) যা `#user_profile_location` ইত্যাদি সিলেক্টরে বসে। ডিজাইন বদলে নিও-ব্রুটালিস্ট (মোটা বর্ডার, হার্ড শ্যাডো, পোলারয়েড ছবি)।
 
 ## 8. শেখা পাঠ (ভুল যা আগে হয়েছে)
 1. `e.source !== window` দিয়ে incoming বার্তা বাদ পড়ত, তাই "ইনস্টল করা আছে" দেখালেও `save` কখনো পৌঁছাত না।
@@ -83,7 +85,7 @@
 5. ফোনে window.open পপ-আপ ব্লক হয়, তাই একই ট্যাবে নেভিগেট করা ভালো।
 
 ## 9. পরীক্ষার তালিকা
-- সাইটে চিপ "ইনস্টল করা আছে (1.8)"।
+- সাইটে চিপ "ইনস্টল করা আছে (1.9)"।
 - বাটন চাপলে একই ট্যাবে GitHub খোলে, ক্রপ-বক্স **একবারই** আসে।
 - রিলোডের পর নাম ও বায়ো বসে, "Update profile" আপনাআপনি চাপা হয়, শেষে সবুজ ব্যানার।
 - পেজ আবার রিফ্রেশ করলে কিছু আর হয় না (নীল "কোনো কাজ নেই" ব্যানার)।
