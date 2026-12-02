@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub প্রোফাইল স্টুডিও</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2a3fe0;--blue-d:#1d2fb8;--sun:#ffd84a;--paper:#fbfbf8;--ink:#0e1230;--mute:#5b6180;--line:#dcdde8;--soft:#eef0fb;--ok:#0f7a4a;--bad:#b42318;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--paper:#11142b;--ink:#eceefb;--mute:#9aa0c4;--line:#2a2f57;--soft:#1b2048;--ok:#4cc58a;--bad:#ff8b80;--card:#171b3a;--blue:#4a5cf5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+.app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:100vh}
+@media (max-width:860px){.app{grid-template-columns:1fr}}
+/* বাঁ: ভিউফাইন্ডার */
+.lens{background:var(--blue);color:#fff;padding:36px 28px 40px;display:flex;flex-direction:column;align-items:center}
+.lens h1{align-self:flex-start;font-size:clamp(1.9rem,5vw,2.9rem);line-height:1.2;margin:0 0 6px;font-weight:700;max-width:12ch}
+.lens .tag{align-self:flex-start;margin:0 0 28px;color:#c9d0ff;max-width:34ch}
+.vf{position:relative;width:100%;max-width:340px;padding:14px}
+.vf i{position:absolute;width:26px;height:26px;border:3px solid var(--sun)}
+.vf i:nth-of-type(1){left:0;top:0;border-right:0;border-bottom:0}
+.vf i:nth-of-type(2){right:0;top:0;border-left:0;border-bottom:0}
+.vf i:nth-of-type(3){left:0;bottom:0;border-right:0;border-top:0}
+.vf i:nth-of-type(4){right:0;bottom:0;border-left:0;border-top:0}
+canvas#cv{display:block;width:100%;aspect-ratio:1;border-radius:50%;touch-action:none;cursor:grab;background:#1d2fb8}
+.empty{position:absolute;inset:14px;display:grid;place-items:center;text-align:center;padding:40px;color:#c9d0ff;pointer-events:none}
+.empty.hide{display:none}
+.zoomrow{display:flex;align-items:center;gap:10px;width:100%;max-width:340px;margin-top:18px;color:#c9d0ff;font-size:.9rem}
+input[type=range]{flex:1;accent-color:var(--sun)}
+.hint{margin:4px 0 0;color:#c9d0ff;font-size:.88rem}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.pickbtn{display:block;width:100%;max-width:340px;margin-top:22px;text-align:center;font:inherit;font-weight:700;padding:13px;border-radius:12px;background:var(--sun);color:#1a1500;cursor:pointer}
+/* ডান: প্রোফাইল ও নিয়ন্ত্রণ */
+.side{padding:36px 28px 40px;max-width:640px;width:100%}
+h2{font-size:1.1rem;margin:0 0 12px;font-weight:700}
+.pcard{display:flex;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.pcard canvas{flex:none;border-radius:50%;border:1px solid var(--line);background:var(--soft)}
+.pcard .nm{font-weight:700;font-size:1.2rem;line-height:1.3;overflow-wrap:anywhere}
+.pcard .un{color:var(--mute);font-size:.95rem}
+.pcard .bi{margin-top:6px;overflow-wrap:anywhere}
+.mini{display:flex;gap:12px;margin:10px 0 22px;color:var(--mute);font-size:.85rem;align-items:flex-end}
+.mini canvas{border-radius:50%;border:1px solid var(--line);display:block}
+.field{margin:0 0 14px}
+.field label{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:4px}
+.field label span{font-weight:400;color:var(--mute);font-size:.85rem}
+.field input[type=text],.field textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.field textarea{resize:vertical;min-height:84px}
+.sw{display:flex;align-items:center;gap:8px;font-weight:600}
+.sw input{width:18px;height:18px;accent-color:var(--blue)}
+.dice{font:inherit;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
+.dice:hover{border-color:var(--blue)}
+.row{display:flex;gap:10px;align-items:center;margin:2px 0 22px;flex-wrap:wrap}
+.status{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--soft);margin-bottom:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 12px;border-radius:99px;font-size:.88rem;font-weight:600;border:1px solid var(--line);background:var(--card)}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.ok::before{background:var(--ok)}
+.chip.bad{color:var(--bad);border-color:var(--bad)}.chip.bad::before{background:var(--bad)}
+ol.steps{list-style:none;margin:14px 0 6px;padding:0;counter-reset:s}
+.steps li{position:relative;padding:0 0 12px 40px;color:var(--mute);counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:.9rem;display:grid;place-items:center}
+.steps b{color:var(--ink)}
+a{color:var(--blue);font-weight:600}
+.btn{display:block;width:100%;font:inherit;font-weight:700;padding:14px 16px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-align:center}
+.btn.main{background:var(--blue);color:#fff;border-color:transparent;font-size:1.05rem}
+.btn.main:hover:not(:disabled){background:var(--blue-d)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.lens :focus-visible{outline-color:#fff}
+#msg{min-height:1.7em;font-weight:600;margin-top:12px}#msg.ok{color:var(--ok)}#msg.bad{color:var(--bad)}
+.note{font-size:.86rem;color:var(--mute);margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+footer{margin-top:20px;color:var(--mute);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.seg{display:flex;gap:8px;margin:0 0 22px}
+.seg button{font:inherit;font-weight:600;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.5);border-radius:99px;padding:4px 18px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--blue-d);border-color:#fff}
+button.pickbtn{border:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="lens" aria-label="ছবি ক্রপ">
+    <h1>প্রোফাইল স্টুডিও</h1>
+    <p class="tag">র‍্যান্ডম পশু বা পাখির ছবি বেছে নিন, নাম আর বায়ো দেখে নিন, তারপর এক চাপে GitHub-এ বসান।</p>
+    <div class="seg" role="group" aria-label="ছবির ধরন"><button type="button" data-k="all" aria-pressed="true">সব</button><button type="button" data-k="animal" aria-pressed="false">পশু</button><button type="button" data-k="bird" aria-pressed="false">পাখি</button></div>
+    <div class="vf">
+      <i></i><i></i><i></i><i></i>
+      <canvas id="cv" width="340" height="340" aria-label="র‍্যান্ডম প্রোফাইল ছবি"></canvas>
+    </div>
+    <button class="pickbtn" id="newimg" type="button">🎲 নতুন ছবি</button>
+    <p class="hint">পছন্দ না হলে আবার চাপুন।</p>
+  </section>
+
+  <section class="side" aria-label="প্রোফাইল">
+    <h2>GitHub-এ যেমন দেখাবে</h2>
+    <div class="pcard">
+      <canvas id="p96" width="96" height="96" aria-label="প্রোফাইল ছবি"></canvas>
+      <div>
+        <div class="nm" id="pvName">নাম</div>
+        <div class="un">almamun157484</div>
+        <div class="bi" id="pvBio"></div>
+      </div>
+    </div>
+    <div class="mini">
+      <div><canvas id="p48" width="48" height="48"></canvas></div>
+      <div><canvas id="p32" width="32" height="32"></canvas></div>
+      <span>মন্তব্য ও কমিটে এই মাপে দেখায়</span>
+    </div>
+
+    <div class="field">
+      <label for="nameIn">নাম <span class="sw"><input type="checkbox" id="nameOn" checked aria-label="নাম বসাও"> বসাও</span></label>
+      <input id="nameIn" type="text" maxlength="60" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="bioIn">বায়ো <span class="sw"><input type="checkbox" id="bioOn" checked aria-label="বায়ো বসাও"> বসাও</span></label>
+      <textarea id="bioIn" maxlength="160"></textarea>
+    </div>
+    <div class="row">
+      <button class="dice" id="dice" type="button">🎲 নতুন নাম ও বায়ো</button>
+      <span class="hint" style="color:var(--mute)">পেজ খুললেই নতুন র‍্যান্ডম আসে। চাইলে নিজে বদলাতে পারেন।</span>
+    </div>
+
+    <div class="status"><span>ব্রাউজার-স্ক্রিপ্ট</span><span id="chip" class="chip">যাচাই হচ্ছে</span></div>
+    <ol class="steps">
+      <li><b>একবার</b> Tampermonkey ইনস্টল করুন, তারপর <a href="avatar-helper.user.js">এই স্ক্রিপ্টটি ইনস্টল করুন</a> এবং পেজ রিফ্রেশ করুন।</li>
+      <li>একই ব্রাউজারে GitHub-এ লগইন রাখুন।</li>
+      <li>নিচের বাটনে চাপুন। GitHub খুলবে, ছবি, নাম ও বায়ো একবারই বসবে।</li>
+    </ol>
+    <button id="go" class="btn main" disabled>GitHub-এ বসান</button>
+    <button id="dl" class="btn" disabled>শুধু ছবি ডাউনলোড করুন</button>
+    <div id="msg" role="status" aria-live="polite"></div>
+    <p class="note">অটো না হলে ছবি ডাউনলোড করে <a href="https://github.com/settings/profile" target="_blank" rel="noopener">Settings → Public profile</a>-এ নিজে বসান। মোবাইলের Chrome-এ এক্সটেনশন চলে না; Firefox বা Kiwi Browser ব্যবহার করুন।</p>
+    <footer>ক্রেডিট বাই মামুন</footer>
+  </section>
+</div>
+
+<script>
+const $=i=>document.getElementById(i), S=340, OUT=500;
+const cv=$('cv'), cx=cv.getContext('2d'), zoom=$('zoom'), msg=$('msg'), chip=$('chip');
+let img=null, hasScript=false, waitSaved=null;
+const CH='mamun-avatar', GH='https://github.com/settings/profile';
+
+/* র‍্যান্ডম নাম (USA, ইংরেজি) ও বায়ো (হালকা ইমোজি) */
+const FIRST=['James','Michael','Robert','David','Daniel','Matthew','Ryan','Tyler','Brandon','Justin','Kevin','Austin','Ethan','Logan','Jacob','Nathan','Caleb','Dylan','Jason','Eric','Emily','Sarah','Jessica','Ashley','Megan','Hannah','Lauren','Rachel','Olivia','Samantha','Natalie','Abigail','Chloe','Grace','Madison','Brittany','Amanda','Taylor','Victoria','Katie'];
+const LAST=['Smith','Johnson','Miller','Davis','Wilson','Anderson','Taylor','Thomas','Moore','Martin','Jackson','Thompson','White','Harris','Clark','Lewis','Walker','Hall','Allen','Young','King','Wright','Scott','Green','Baker','Adams','Nelson','Carter','Mitchell','Turner','Phillips','Campbell','Parker','Evans','Edwards','Collins','Stewart','Morris','Rogers','Reed'];
+const ROLES=['Web developer ☕','Front-end tinkerer 🎨','Learning to code every day 📚','Open source enthusiast 🌱','Building small things for the web 🛠️','Self-taught developer 💻','Python and JavaScript fan 🐍','Problem solver 🧩','UI and UX lover ✨','Always shipping something new 🚀','Student developer 🎓','Backend explorer ⚙️','Tech and coffee lover ☕','Making the web a bit nicer 🌐'];
+const TAILS=['Coffee first, code second.','Curious by nature.','Learning in public.','Open to collaborate.','Fueled by good music 🎧','Keeping things simple.','Based in the USA 🇺🇸','Bug hunter on weekends 🐞','Reading, coding, repeat.','One commit at a time.','Hiking when offline 🌲','Let’s build something.','Dog person 🐶','Always up for a challenge.'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function reroll(){
+  $('nameIn').value=pick(FIRST)+' '+pick(LAST);
+  $('bioIn').value=(pick(ROLES)+' | '+pick(TAILS)).slice(0,160);
+  prev();
+}
+function prev(){
+  $('pvName').textContent=$('nameOn').checked&&$('nameIn').value.trim()?$('nameIn').value:'(নাম বদলাবে না)';
+  $('pvBio').textContent=$('bioOn').checked?$('bioIn').value:'';
+}
+['nameIn','bioIn','nameOn','bioOn'].forEach(i=>$(i).addEventListener('input',prev));
+$('dice').onclick=reroll;
+reroll();
+
+/* স্ক্রিপ্টের সাথে যোগাযোগ (JSON স্ট্রিং, একই origin) */
+const send=o=>window.postMessage(JSON.stringify({ch:CH,from:'page',...o}),location.origin);
+addEventListener('message',e=>{
+  if(e.source!==window||e.origin!==location.origin||typeof e.data!=='string')return;
+  let d;try{d=JSON.parse(e.data)}catch{return}
+  if(d.ch!==CH||d.from!=='script')return;
+  if(d.type==='ready'){
+    if(d.v!=='1.6'){hasScript=false;chip.textContent='পুরনো সংস্করণ';chip.className='chip bad';say('স্ক্রিপ্টের পুরনো সংস্করণ চলছে। Tampermonkey থেকে পুরনোটা মুছে নিচের লিংক থেকে নতুন 1.6 ইনস্টল করুন, তারপর রিফ্রেশ দিন।','bad');sync();return}
+    hasScript=true;chip.textContent='ইনস্টল করা আছে (1.6)';chip.className='chip ok';sync()}
+  if(d.type==='saved'&&waitSaved){waitSaved();waitSaved=null}
+  if(d.type==='error'){waitSaved=null;$('go').disabled=false;say('স্ক্রিপ্ট ছবিটা সেভ করতে পারেনি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।','bad')}
+});
+send({type:'ping'});setTimeout(()=>send({type:'ping'}),700);
+setTimeout(()=>{if(!hasScript&&chip.textContent==='যাচাই হচ্ছে'){chip.textContent='পাওয়া যায়নি';chip.className='chip bad'}},1800);
+
+function say(t,k){msg.textContent=t;msg.className=k||''}
+function sync(){$('go').disabled=!(hasScript&&img);$('dl').disabled=!img}
+
+/* র‍্যান্ডম পশু/পাখির অবতার (নিজের ব্রাউজারেই আঁকা, ইন্টারনেট লাগে না) */
+const ANIMALS=['🦊','🐼','🐨','🐯','🦁','🐸','🐵','🐰','🐻','🐶','🐱','🦄','🐮','🐷','🦝','🐹','🦌','🐺','🦦','🦥'];
+const BIRDS=['🦉','🦜','🐧','🦆','🦅','🐦','🦚','🦢','🦩','🐤','🕊️','🦤'];
+const BGS=[['#ffd84a','#ff9e4a'],['#8ee3c6','#3aa0d8'],['#c4b5fd','#6d7bff'],['#ffb3c7','#ff6f91'],['#b6f09c','#3fbf7f'],['#9ad7ff','#4a6cf7'],['#ffe1a8','#f7a8b8'],['#d0f4de','#7ac9b8']];
+const src=document.createElement('canvas');src.width=src.height=OUT;
+let kind='all';
+function gen(){
+  const pool=kind==='animal'?ANIMALS:kind==='bird'?BIRDS:ANIMALS.concat(BIRDS);
+  const [c1,c2]=pick(BGS),c=src.getContext('2d');
+  const g=c.createLinearGradient(0,0,OUT,OUT);g.addColorStop(0,c1);g.addColorStop(1,c2);
+  c.fillStyle=g;c.fillRect(0,0,OUT,OUT);
+  c.font='330px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  c.textAlign='center';c.textBaseline='middle';
+  c.fillText(pick(pool),OUT/2,OUT/2+20);
+  img=true;render();sync();
+}
+function paint(c,n){c.clearRect(0,0,n,n);c.drawImage(src,0,0,n,n)}
+function render(){paint(cx,S);[96,48,32].forEach(n=>paint($('p'+n).getContext('2d'),n))}
+$('newimg').onclick=gen;
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
+  kind=b.dataset.k;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));gen();
+});
+
+const out=()=>{const o=document.createElement('canvas');o.width=o.height=OUT;paint(o.getContext('2d'),OUT);return o};
+
+$('go').onclick=()=>{
+  $('go').disabled=true;say('পাঠানো হচ্ছে...');
+  let done=false;
+  const go=()=>{if(done)return;done=true;say('GitHub খুলছে। সব নিজে নিজে বসবে...','ok');location.href=GH};
+  waitSaved=go;
+  send({type:'save',dataUrl:out().toDataURL('image/jpeg',.92),
+    name:$('nameOn').checked?$('nameIn').value.trim():'',
+    bio:$('bioOn').checked?$('bioIn').value.trim():''});
+  setTimeout(()=>{if(!done){$('go').disabled=false;waitSaved=null;say('স্ক্রিপ্ট সাড়া দিচ্ছে না। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।','bad')}},3000);
+};
+gen();
+$('dl').onclick=()=>out().toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='github-avatar.png';a.click()},'image/png');
+</script>
+</body>
+</html>
